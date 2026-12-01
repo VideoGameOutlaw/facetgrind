@@ -1,0 +1,56 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cxx: g++ }
+          - { os: ubuntu-24.04, cxx: clang++ }
+          - { os: macos-15, cxx: clang++ }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure
+      - name: Recorded answers and certificates still hold
+        run: python3 tools/fixtures.py build --check
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      FACETGRIND_TEST_SCALE: "0.2"
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFACETGRIND_SANITIZE=ON -DCMAKE_CXX_COMPILER=clang++
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure --timeout 5400
+  planted-bugs:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/mutants.py "$RUNNER_TEMP/mutants"
+  plate:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save playwright@1.65.0
+      - run: npx playwright install --with-deps chromium
+      - run: node e2e/plate.mjs

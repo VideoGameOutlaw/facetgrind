@@ -1,0 +1,23 @@
+# Blending: make a feed from raw materials at least cost while the recipe stays within limits.
+set MATERIALS := {maize, oats, soy, fishmeal, chalk};
+set NUTRIENTS := {protein, fat, fibre, calcium};
+
+param price {MATERIALS} := maize 0.18, oats 0.16, soy 0.35, fishmeal 0.82, chalk 0.05;
+param stock {MATERIALS} := maize 600, oats 500, soy 300, fishmeal 80, chalk 60;
+param share {NUTRIENTS, MATERIALS}:
+            maize   oats    soy   fishmeal  chalk :=
+  protein   0.09    0.11    0.46    0.62     0
+  fat       0.038   0.048   0.015   0.09     0
+  fibre     0.025   0.105   0.06    0.01     0
+  calcium   0.0002  0.0009  0.003   0.05     0.38;
+param least {NUTRIENTS} default 0 := protein 0.18, fat 0.03, calcium 0.008;
+param most  {NUTRIENTS} default 1 := fibre 0.06, calcium 0.012;
+param batch := 1000;
+
+var use {m in MATERIALS} <= stock[m];
+
+minimize cost: sum{m in MATERIALS} price[m] * use[m];
+
+subject to weight: sum{m in MATERIALS} use[m] = batch;
+subject to content {n in NUTRIENTS}:
+  least[n] * batch <= sum{m in MATERIALS} share[n, m] * use[m] <= most[n] * batch;

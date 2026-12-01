@@ -1,0 +1,13 @@
+# Bin packing: the bins are interchangeable, which orbital fixing exploits.
+set ITEMS := 1..12;
+set BINS := 1..6;
+param size {ITEMS} := 1 42, 2 33, 3 33, 4 27, 5 27, 6 24, 7 21, 8 18, 9 18, 10 15, 11 12, 12 9;
+param room := 60;
+
+var put {ITEMS, BINS} binary;
+var used {BINS} binary;
+
+minimize bins: sum{b in BINS} used[b];
+
+subject to placed {i in ITEMS}: sum{b in BINS} put[i, b] = 1;
+subject to capacity {b in BINS}: sum{i in ITEMS} size[i] * put[i, b] <= room * used[b];

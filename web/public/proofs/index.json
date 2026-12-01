@@ -1,0 +1,32 @@
+[
+ {
+  "file": "parity.vipr",
+  "title": "A parity puzzle",
+  "note": "Four integers, three rows, and no way to satisfy them.",
+  "answer": "infeasible"
+ },
+ {
+  "file": "covering.vipr",
+  "title": "Covering",
+  "note": "Eight sets, nine things to cover, least cost.",
+  "answer": "22"
+ },
+ {
+  "file": "timetable.vipr",
+  "title": "Crew roster",
+  "note": "Seven people, a week of shifts, pairs of rules.",
+  "answer": "20"
+ },
+ {
+  "file": "lotsizing.vipr",
+  "title": "Lot sizing",
+  "note": "Two products, ten periods, setups; proved with rounding cuts.",
+  "answer": "3396"
+ },
+ {
+  "file": "tsp.vipr",
+  "title": "Round trip",
+  "note": "Sixteen cities; only the subtours that were needed are excluded.",
+  "answer": "360"
+ }
+]

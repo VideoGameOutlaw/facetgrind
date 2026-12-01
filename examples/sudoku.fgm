@@ -1,0 +1,15 @@
+# A 9 by 9 sudoku as a feasibility problem.
+set N := 1..9;
+set D := 0..2;
+param given {N, N} default 0 :=
+  1 1 8,  2 3 3, 2 4 6,  3 2 7, 3 5 9, 3 7 2,  4 2 5, 4 6 7,  5 5 4, 5 6 5, 5 7 7,
+  6 4 1, 6 8 3,  7 3 1, 7 8 6, 7 9 8,  8 3 8, 8 4 5, 8 8 1,  9 2 9, 9 7 4;
+
+var v {N, N, N} binary;
+
+subject to cell {r in N, c in N}: sum{k in N} v[r, c, k] = 1;
+subject to row {r in N, k in N}: sum{c in N} v[r, c, k] = 1;
+subject to column {c in N, k in N}: sum{r in N} v[r, c, k] = 1;
+subject to box {i in D, j in D, k in N}:
+  sum{a in 1..3, b in 1..3} v[3*i + a, 3*j + b, k] = 1;
+subject to clue {r in N, c in N: given[r, c] > 0}: v[r, c, given[r, c]] = 1;

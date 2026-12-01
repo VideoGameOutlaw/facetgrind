@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facetgrind</title>
+<meta name="description" content="Cut a polytope by hand and watch exact optimisation work; verify optimality certificates in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 4h14l7 9-14 16L2 13z' fill='%238c2f39' stroke='%232b2118' stroke-width='1.5'/%3E%3Cpath d='M2 13h28M9 4l7 25L23 4' fill='none' stroke='%232b2118'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the bench</a>
+<div class="sheet">
+<header class="title">
+  <p class="folio" aria-hidden="true">Plate I</p>
+  <h1>Facetgrind</h1>
+  <p class="lede">A linear program is a rough stone and every constraint a flat ground into it. The best point is always on a corner; for whole numbers the corners have to be ground until they fall on the lattice.</p>
+  <nav aria-label="Figures"><a href="#bench">Fig. 1, the bench</a> <a href="#assay">Fig. 2, the assay</a> <a href="https://github.com/VideoGameOutlaw/facetgrind">The solver in C++</a></nav>
+</header>
+
+<main>
+<section id="bench" class="plate" aria-labelledby="bench-h">
+  <div class="caption">
+    <h2 id="bench-h"><span>Fig. 1.</span> The bench</h2>
+    <p>Pull a round handle to move a facet, a square one to tilt it. Turn the dial to choose which way is up. With the keyboard, focus a handle and use the arrow keys.</p>
+  </div>
+  <div class="work">
+    <div class="stone-box">
+      <svg id="stone" viewBox="0 0 480 480" role="group" aria-label="The stone: the feasible region in the plane">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" class="hatch"/></pattern>
+          <pattern id="hatch2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-52)"><path d="M0 0V4" class="hatch fine"/></pattern>
+          <clipPath id="frame"><rect x="40" y="20" width="420" height="420"/></clipPath>
+        </defs>
+        <g id="art"></g>
+        <g id="handles"></g>
+      </svg>
+      <p id="verdict" class="verdict" role="status"></p>
+    </div>
+    <div class="tools">
+      <div class="field">
+        <label for="preset">Stone</label>
+        <select id="preset"></select>
+      </div>
+      <fieldset class="method">
+        <legend>Work it by</legend>
+        <div class="seg">
+        <label><input type="radio" name="method" value="simplex"> <span>simplex</span></label>
+        <label><input type="radio" name="method" value="cuts" checked> <span>cuts</span></label>
+        <label><input type="radio" name="method" value="branch"> <span>cleaving</span></label>
+        </div>
+      </fieldset>
+      <div class="dial-row">
+        <svg id="dial" viewBox="-60 -60 120 120" aria-hidden="false"></svg>
+        <p>Objective<br><output id="objective"></output></p>
+      </div>
+      <div class="steps">
+        <button id="back" type="button">Back</button>
+        <button id="step" type="button">Next</button>
+        <button id="play" type="button" class="main">Run</button>
+      </div>
+      <label class="scrub" for="scrub">Step <output id="count"></output>
+        <input id="scrub" type="range" min="0" value="0">
+      </label>
+      <ol id="log" class="log" aria-label="Steps so far"></ol>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="ledger">
+      <h3>Facets</h3>
+      <ul id="ledger"></ul>
+      <div class="steps"><button id="add" type="button">Add a facet</button></div>
+    </div>
+    <div class="tree-box">
+      <h3>Cleaving plan</h3>
+      <svg id="tree" viewBox="0 0 480 150" role="img" aria-label="Branch and bound tree"></svg>
+      <p id="tree-note" class="note"></p>
+    </div>
+  </div>
+</section>
+
+<section id="assay" class="plate" aria-labelledby="assay-h">
+  <div class="caption">
+    <h2 id="assay-h"><span>Fig. 2.</span> The assay</h2>
+    <p>The C++ solver writes down why its answer is right. This page reads such a certificate and checks every line in exact rational arithmetic, with code that shares nothing with the solver.</p>
+  </div>
+  <div class="work">
+    <div class="sample">
+      <div class="field">
+        <label for="proof">Certificate</label>
+        <select id="proof"></select>
+      </div>
+      <p id="proof-note" class="note"></p>
+      <dl id="facts" class="facts"></dl>
+      <div class="steps">
+        <button id="check" type="button" class="main">Check every line</button>
+        <button id="spoil" type="button">Spoil one number</button>
+      </div>
+      <p class="field file"><label for="upload">Or bring your own .vipr file</label> <input id="upload" type="file" accept=".vipr,text/plain"></p>
+    </div>
+    <div class="streak-box">
+      <svg id="streak" viewBox="0 0 480 64" preserveAspectRatio="none" role="img" aria-label="Progress of the check"></svg>
+      <p id="finding" class="verdict" role="status">Not checked yet.</p>
+      <ol id="lines" class="log lines" aria-label="Last lines checked"></ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>Built by Claude Opus 5.5, published as an experiment. MIT licence.</p></footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

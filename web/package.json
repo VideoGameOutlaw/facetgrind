@@ -1,0 +1,16 @@
+{
+  "name": "facetgrind-plate",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json --noEmit && node --test --experimental-strip-types --disable-warning=ExperimentalWarning test/*.test.ts",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,21 @@
+# Crew rostering: every shift of a week is covered, nobody works a morning after a night, and the
+# number of nights is shared out evenly.
+set CREW := {ada, ben, cleo, dan, eve, fay, gus};
+set DAYS := 1..7;
+set SHIFTS := {morning, evening, night};
+param need {SHIFTS} := morning 2, evening 1, night 1;
+param dislike {c in CREW, d in DAYS, s in SHIFTS} :=
+  (card({k in CREW: k <= c}) * 5 + d * 3 + (if s = "morning" then 2 else if s = "evening" then 4 else 7)) mod 6;
+param most := 5;
+
+var work {CREW, DAYS, SHIFTS} binary;
+var spread integer <= 7;
+
+minimize pain:
+  sum{c in CREW, d in DAYS, s in SHIFTS} dislike[c, d, s] * work[c, d, s] + 3 * spread;
+
+subject to covered {d in DAYS, s in SHIFTS}: sum{c in CREW} work[c, d, s] = need[s];
+subject to one_shift {c in CREW, d in DAYS}: sum{s in SHIFTS} work[c, d, s] <= 1;
+subject to rest {c in CREW, d in 1..6}: work[c, d, "night"] + work[c, d + 1, "morning"] <= 1;
+subject to limit {c in CREW}: sum{d in DAYS, s in SHIFTS} work[c, d, s] <= most;
+subject to nights {c in CREW}: sum{d in DAYS} work[c, d, "night"] <= spread;

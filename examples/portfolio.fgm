@@ -1,0 +1,16 @@
+# Mean-variance portfolio: least risk for a required return, at most 40 % in one asset.
+set ASSETS := {bonds, gold, shares, land, small};
+param gain {ASSETS} := bonds 0.03, gold 0.05, shares 0.09, land 0.07, small 0.12;
+param cov {ASSETS, ASSETS}:
+          bonds    gold    shares   land    small :=
+  bonds   0.0010   0.0002  0.0004   0.0003  0.0004
+  gold    0.0002   0.0225 -0.0020   0.0010 -0.0015
+  shares  0.0004  -0.0020  0.0324   0.0080  0.0260
+  land    0.0003   0.0010  0.0080   0.0144  0.0090
+  small   0.0004  -0.0015  0.0260   0.0090  0.0625;
+
+var hold {ASSETS} <= 0.4;
+
+minimize risk: sum{a in ASSETS, b in ASSETS} cov[a, b] * hold[a] * hold[b];
+subject to all: sum{a in ASSETS} hold[a] = 1;
+subject to wanted: sum{a in ASSETS} gain[a] * hold[a] >= 0.07;

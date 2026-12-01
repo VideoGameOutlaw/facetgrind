@@ -1,0 +1,19 @@
+# Uncapacitated facility location on a small grid, distances in whole units.
+set SITES := 1..8;
+set CLIENTS := 1..20;
+
+param sx {s in SITES} := (s * 37) mod 100;
+param sy {s in SITES} := (s * 61 + 13) mod 100;
+param cx {c in CLIENTS} := (c * 53 + 7) mod 100;
+param cy {c in CLIENTS} := (c * 29 + 31) mod 100;
+param open {s in SITES} := 120 + (s * 17) mod 60;
+param dist {s in SITES, c in CLIENTS} := round(sqrt((sx[s] - cx[c])^2 + (sy[s] - cy[c])^2));
+
+var build {SITES} binary;
+var serve {SITES, CLIENTS} >= 0 <= 1;
+
+minimize total:
+  sum{s in SITES} open[s] * build[s] + sum{s in SITES, c in CLIENTS} dist[s, c] * serve[s, c];
+
+subject to served {c in CLIENTS}: sum{s in SITES} serve[s, c] = 1;
+subject to only_open {s in SITES, c in CLIENTS}: serve[s, c] <= build[s];

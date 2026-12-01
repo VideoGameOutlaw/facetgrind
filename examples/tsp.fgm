@@ -1,0 +1,15 @@
+# Symmetric travelling salesman tour. Cut-set constraints are generated when needed.
+set CITIES := 1..16;
+set EDGES := {i in CITIES, j in CITIES: i < j};
+
+param x {CITIES} := 1 38, 2 12, 3 85, 4 60, 5 22, 6 95, 7 47, 8 70, 9 9, 10 55, 11 31, 12 78, 13 64, 14 18, 15 90, 16 43;
+param y {CITIES} := 1 20, 2 64, 3 33, 4 81, 5 15, 6 70, 7 52, 8 12, 9 38, 10 29, 11 90, 12 58, 13 44, 14 87, 15 8, 16 72;
+param length {(i, j) in EDGES} := round(sqrt((x[i] - x[j])^2 + (y[i] - y[j])^2));
+
+var go {EDGES} binary;
+
+minimize travel: sum{(i, j) in EDGES} length[i, j] * go[i, j];
+
+subject to degree {c in CITIES}: sum{(i, j) in EDGES: i = c or j = c} go[i, j] = 2;
+
+lazy tour go over CITIES;

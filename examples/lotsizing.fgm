@@ -1,0 +1,24 @@
+# Two products on one machine: setups, stock and demand over ten periods.
+set PRODUCTS := {tile, brick};
+set PERIODS := 1..10;
+
+param demand {p in PRODUCTS, t in PERIODS} :=
+  if p = "tile" then 20 + (t * 13) mod 31 else 15 + (t * 19) mod 27;
+param setup {PRODUCTS} := tile 180, brick 140;
+param hold {PRODUCTS} := tile 2, brick 3;
+param unit {PRODUCTS} := tile 1, brick 2;
+param hours := 110;
+param setup_hours := 12;
+
+var make {PRODUCTS, PERIODS};
+var stock {PRODUCTS, 0..10};
+var on {PRODUCTS, PERIODS} binary;
+
+minimize cost:
+  sum{p in PRODUCTS, t in PERIODS} (setup[p] * on[p, t] + hold[p] * stock[p, t] + unit[p] * make[p, t]);
+
+subject to start {p in PRODUCTS}: stock[p, 0] = 0;
+subject to balance {p in PRODUCTS, t in PERIODS}:
+  stock[p, t - 1] + make[p, t] = demand[p, t] + stock[p, t];
+subject to switch {p in PRODUCTS, t in PERIODS}: make[p, t] <= 100 * on[p, t];
+subject to machine {t in PERIODS}: sum{p in PRODUCTS} (make[p, t] + setup_hours * on[p, t]) <= hours;
